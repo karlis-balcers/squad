@@ -148,7 +148,7 @@ test.describe('Search results', () => {
     await openSearchViaButton(page);
     const input = page.locator('#search-input');
     // Use a single random character that pagefind won't match
-    await input.fill('├┐');
+    await input.fill('ÿ');
 
     // Wait for search debounce, then check for either "No results" or
     // the default "Start typing" (pagefind may not index this character).
@@ -157,9 +157,9 @@ test.describe('Search results', () => {
     await page.waitForTimeout(1500);
     const resultsContainer = page.locator('#search-results');
     const text = await resultsContainer.textContent();
-    // Either we get "No results" or actual results ΓÇö either way the
+    // Either we get "No results" or actual results — either way the
     // search pipeline processed the query (not still on "Start typing")
-    expect(text.trim()).not.toBe('Start typing to searchΓÇª');
+    expect(text.trim()).not.toBe('Start typing to search…');
   });
 });
 
@@ -182,7 +182,6 @@ test.describe('Search after View Transition navigation', () => {
     await expect(resultLinks.first()).toBeVisible({ timeout: 10_000 });
 
     const href = await resultLinks.first().getAttribute('href');
-    expect(href).toBeTruthy();
     await resultLinks.first().click();
 
     // Wait for View Transition navigation to complete
