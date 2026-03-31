@@ -29,11 +29,25 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Install Playwright browsers
-        run: npx playwright install chromium --with-deps
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node-version: [22]
+    steps:
+      - uses: actions/checkout@v4
 
-      - name: Run tests (skip docs-build — needs Docker unavailable on publish runner)
-        run: npx vitest run --exclude 'test/docs-build.test.ts'
+      - uses: ./.github/actions/setup-squad-node
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Build (required for subpath export resolution)
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
 
   # CI Hardening: npm registry health check (item 10)
   # Fail early if registry is unreachable instead of failing mid-publish.
