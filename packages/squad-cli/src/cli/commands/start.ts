@@ -42,6 +42,7 @@ export interface StartOptions {
 
 async function checkNodePty(): Promise<any> {
   try {
+    // @ts-ignore — node-pty is an optional native dependency
     return await import('node-pty');
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
@@ -61,7 +62,7 @@ export async function runStart(cwd: string, options: StartOptions): Promise<void
     nodePty = await checkNodePty();
   } catch (err) {
     const detail = err instanceof Error && typeof err.cause === 'string' ? err.cause : undefined;
-    console.error(`${YELLOW}\u2717${RESET} ${(err as Error).message}`);
+    console.error(`${YELLOW}✗${RESET} ${(err as Error).message}`);
     console.error(`  ${DIM}npm install -g node-pty${RESET}`);
     if (detail) {
       console.error(`\n${DIM}Error: ${detail}${RESET}`);
@@ -135,7 +136,7 @@ export async function runStart(cwd: string, options: StartOptions): Promise<void
       tunnelUrl = tunnelUrlWithToken;
       console.log(`${GREEN}✓${RESET} Remote: ${BOLD}${tunnelUrlWithToken}${RESET}`);
       try {
-        // @ts-expect-error — qrcode-terminal is an optional dependency
+        // @ts-ignore
         const qrcode = (await import('qrcode-terminal')) as any;
         qrcode.default.generate(tunnelUrlWithToken, { small: true }, (code: string) => { console.log(code); });
       } catch {}
