@@ -189,28 +189,10 @@ describe('CLI packaging smoke test', { timeout: 120_000 }, () => {
 
   /**
    * Helper to verify a command was routed (not unknown, not module error).
-   */
-  function expectCommandRouted(result: { stdout: string; stderr: string; timedOut?: boolean }) {
-    // If the command timed out, it was routed — it started executing
-    // but hung waiting for infrastructure (e.g., rc, start, aspire)
-    if (result.timedOut) return;
-
-    const output = result.stdout + result.stderr;
-    expect(output.toLowerCase()).not.toContain('unknown command');
-    expect(output).not.toMatch(MISSING_MODULE_RE);
-  }
-
-  function isDependencyInstalled(cli: InstalledCli | undefined, dependency: string): boolean {
-    return Boolean(findDependencyPath(cli, dependency));
-  }
-
-  function findDependencyPath(cli: InstalledCli | undefined, dependency: string): string | undefined {
-    if (!cli) return undefined;
-
-    return [
-      join(cli.tempDir, 'node_modules', dependency),
-      join(cli.tempDir, 'node_modules', '@bradygaster', 'squad-cli', 'node_modules', dependency),
-    ].find(path => existsSync(path));
+   * 
+   * Issue #711: The `start` command requires node-pty (optionalDependency).
+   * If node-pty is missing, the command should show a graceful error message
+   * ("node-pty not available"), NOT crash with raw MODULE_NOT_FOUND.
   }
 
   // ============================================================================
@@ -285,7 +267,7 @@ describe('CLI packaging smoke test', { timeout: 120_000 }, () => {
   for (const cmd of COMMANDS) {
     it(`command "${cmd}" is routable`, () => {
       const result = runCommand([cmd]);
-      expectCommandRouted(result);
+      expectCommandRouted(result, cmd);
     });
   }
 
