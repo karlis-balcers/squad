@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Build (required for subpath export resolution)
+      - name: Build
         run: npm run build
 
       - name: Run tests
