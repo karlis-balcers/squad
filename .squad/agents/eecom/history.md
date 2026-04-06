@@ -4,6 +4,20 @@
 
 ## Learnings
 
+### Teams adapter: channelId encoding, icacls warning, integration tests (#772 #771 #770) (2025-07-27)
+
+**Context:** Three follow-up issues from PR #768 (Teams adapter) security/quality review. Combined into single PR #883.
+
+**Fix 1 — channelId encoding (#771):** `postUpdate()` used raw `this.config.channelId` in the Teams deep-link URL template. Applied `encodeURIComponent()` to match the pattern already used by `getNotificationUrl()` for chat IDs. One-line change.
+
+**Fix 2 — icacls warning (#770):** `saveTokens()` called `execFile('icacls', ...)` with a no-op callback `() => {}`. If icacls failed (unusual path chars, permission denied), the error was silently swallowed. Changed to log `console.warn('⚠️ Could not restrict token file permissions:', err.message)`.
+
+**Fix 3 — Integration tests (#772):** Added 10 tests with mocked `fetch` and `node:fs` covering: token refresh, cached token reuse, postUpdate (chat + channel modes), pollForReplies (filtering, errors, channel mode), and ensureChat (me/UPN modes).
+
+**Key testing pattern:** The Teams adapter's `startBrowserAuthFlow()` creates a real HTTP server that hangs in CI. To bypass it, mock `node:fs` with `vi.hoisted()` to return a valid cached token JSON from `readFileSync` — the adapter's `loadTokens()` finds a valid token and skips all auth flows. For the token-refresh test, return an EXPIRED token so the adapter goes straight to the refresh endpoint (a mocked `fetch` call) without ever reaching browser auth. Use `vi.mock('node:child_process')` to prevent real `icacls`/`execFile` calls.
+
+**Pattern:** When testing code that imports from `node:fs` via `vi.mock`, the mock factory is hoisted above all imports. Any variables referenced inside the factory must be declared with `vi.hoisted()` — otherwise you get "Cannot access before initialization" errors.
+
 ### Loop command: second-round review fixes (#767) (2025-07-26)
 
 **Context:** Three Copilot review comments on PR #767: (1) `teamRoot` was set to `workTreeRoot` but `.squad/` may live in the main checkout when running inside a git worktree — should derive from `detectSquadDir().path`, (2) `generateLoopFile()` hardcoded the full loop.md scaffold inline, duplicating `templates/loop.md`, (3) docs said `gh` was optional but code hard-requires `gh copilot` unless `--agent-cmd` is passed.
