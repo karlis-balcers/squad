@@ -49,16 +49,14 @@ test.describe('Docs sidebar navigation', () => {
     }, TARGET);
 
     await page.waitForURL(new RegExp(TARGET.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-
-    await expect.poll(async () => page.evaluate(() => {
-      const sidebar = document.getElementById('sidebar');
-      if (!sidebar) throw new Error('Sidebar not found');
-      return sidebar.scrollTop;
-    }), { timeout: 5000 }).toBeGreaterThan(initialSidebarScroll - 10);
+    await page.waitForTimeout(100);
 
     const restoredSidebarScroll = await page.evaluate(() => {
       const sidebar = document.getElementById('sidebar');
-      if (!sidebar) throw new Error('Sidebar not found');
+      if (!sidebar) {
+        throw new Error('Sidebar not found');
+      }
+
       return sidebar.scrollTop;
     });
 
