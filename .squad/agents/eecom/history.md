@@ -9,6 +9,19 @@
 **Context:** PR #942 from tamirdresher's fork was retargeted from `insider` to `dev`, causing 29 files in the diff when only 3 commits (4 files relevant to dev) were the actual fix. Cherry-picked the 3 fix commits onto a clean `squad/942-rebase-type-safety` branch from dev, resolving conflicts where insider-only files (skill.ts, cross-package-exports.test.ts) didn't exist on dev. Dropped the `escapeYamlValue` import and APM YAML generation function from init.ts since skill.ts doesn't exist on dev. Opened #963 as the clean replacement, closed #942.
 
 **Key lesson:** When cherry-picking from an insider-based branch to dev, expect modify/delete conflicts for files that only exist on insider. Always verify the base assumptions of each change — imports referencing insider-only modules must be dropped or adapted.
+### Teams adapter: channelId encoding, icacls warning, integration tests (#772 #771 #770) (2025-07-27)
+
+**Context:** Three follow-up issues from PR #768 (Teams adapter) security/quality review. Combined into single PR #883.
+
+**Fix 1 — channelId encoding (#771):** `postUpdate()` used raw `this.config.channelId` in the Teams deep-link URL template. Applied `encodeURIComponent()` to match the pattern already used by `getNotificationUrl()` for chat IDs. One-line change.
+
+**Fix 2 — icacls warning (#770):** `saveTokens()` called `execFile('icacls', ...)` with a no-op callback `() => {}`. If icacls failed (unusual path chars, permission denied), the error was silently swallowed. Changed to log `console.warn('⚠️ Could not restrict token file permissions:', err.message)`.
+
+**Fix 3 — Integration tests (#772):** Added 10 tests with mocked `fetch` and `node:fs` covering: token refresh, cached token reuse, postUpdate (chat + channel modes), pollForReplies (filtering, errors, channel mode), and ensureChat (me/UPN modes).
+
+**Key testing pattern:** The Teams adapter's `startBrowserAuthFlow()` creates a real HTTP server that hangs in CI. To bypass it, mock `node:fs` with `vi.hoisted()` to return a valid cached token JSON from `readFileSync` — the adapter's `loadTokens()` finds a valid token and skips all auth flows. For the token-refresh test, return an EXPIRED token so the adapter goes straight to the refresh endpoint (a mocked `fetch` call) without ever reaching browser auth. Use `vi.mock('node:child_process')` to prevent real `icacls`/`execFile` calls.
+
+**Pattern:** When testing code that imports from `node:fs` via `vi.mock`, the mock factory is hoisted above all imports. Any variables referenced inside the factory must be declared with `vi.hoisted()` — otherwise you get "Cannot access before initialization" errors.
 
 ### Loop command: second-round review fixes (#767) (2025-07-26)
 
