@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `squad skill publish/install/list` commands for APM (Agent Package Manager) integration (#824)
+- `squad init` now generates `apm.yml` at project root
+
 ## [0.9.0] - 2026-03-23
 
 ### Added — Personal Squad Governance Layer
