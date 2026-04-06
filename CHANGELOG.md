@@ -37,9 +37,9 @@ All notable changes to this project will be documented in this file.
 ### Fixed — squad watch ignores extra arguments silently (#703)
 - `squad watch` (and `squad triage`) now warns when extra arguments are passed instead of silently ignoring them — users see: `⚠️  Watch mode does not route messages to agents. Ignoring: "..."`
 - Documentation in `ralph.md` and `cli.md` clarifies that `squad watch` is a polling loop, not a message router — create a `squad:{agent}` issue label to route work to a specific agent
-
-
-
+### Added
+- `squad skill publish/install/list` commands for APM (Agent Package Manager) integration (#824)
+- `squad init` now generates `apm.yml` at project root
 ## [0.9.0] - 2026-03-23
 
 ### Added — Personal Squad Governance Layer
