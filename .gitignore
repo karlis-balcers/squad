@@ -23,9 +23,13 @@ docs/tests/screenshots/
 # Squad: SubSquad activation file (local to this machine)
 .squad-workstream
 .squad/.first-run
+<<<<<<< HEAD
 .squad/.watch-pids
+=======
+>>>>>>> 6102b215 (chore: update version to 0.9.1-build.21 and clean up .gitignore; add install script)
 
 # Images folder (root only — don't ignore docs/public/images/)
 /images/
 # Squad: ignore runtime state (logs, inbox, sessions)
 .squad/.scratch/
+/packages/squad-sdk/bradygaster-squad-sdk-*
