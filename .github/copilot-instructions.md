@@ -113,42 +113,31 @@ When opening a PR:
 - If this is a 🟡 needs-review task, add to the PR description: `⚠️ This task was flagged as "needs review" — please have a squad member review before merging.`
 - Follow any project conventions in `.squad/decisions.md`
 
-## PR Review Skills
+## PR Requirements — Pre-Push Quality Checklist
 
-When reviewing or creating PRs, consult these skills for domain-specific checklists:
+Before pushing code that will become a PR, run these checks locally. These mirror what CI will catch, but running them early saves a round-trip.
 
-- **Reviewer Protocol:** `.copilot/skills/reviewer-protocol/SKILL.md` — rejection workflow, lockout rules
-- **Architectural Review:** `.copilot/skills/architectural-review/SKILL.md` — module boundaries, dependency safety, pattern consistency
-- **Security Review:** `.copilot/skills/security-review/SKILL.md` — credentials, injection, workflow permissions, supply chain
+### 1. CHANGELOG gate
+If you changed files in `packages/squad-sdk/src/` or `packages/squad-cli/src/`, you **must** also update `CHANGELOG.md` with an entry under `[Unreleased]`. CI will block if you forget. Bypass: `skip-changelog` label (requires reviewer approval).
 
-Read the relevant skill(s) before submitting or reviewing a PR that touches their domain.
+### 2. Exports map check
+Run `node scripts/check-exports-map.mjs` before pushing. If you added a new `src/*/index.ts` barrel directory, it must have a matching entry in `packages/squad-sdk/package.json` exports. CI will block if missing. Bypass: `skip-exports-check` label (requires reviewer approval).
 
-## PR Scope Rules
+### 3. Samples build (planned — PR #674)
+If you changed SDK source files, verify your changes don't break sample projects by running `npm run build` in any affected sample directory. A CI gate (`samples-build`) covering all 9 samples is planned in PR #674 but not yet active — this is a manual pre-push check until that PR merges. Bypass (once active): `skip-samples-ci` label (requires reviewer approval).
 
-Scope is determined by PR labels, not by branch name. Continue using the squad branch convention: `squad/{issue-number}-{slug}`.
-- **Repo-health PRs** (label `repo-health`): Only modify `.github/`, `scripts/`, root config files, test files, and docs. NEVER modify files under `packages/*/src/`.
-- **Product PRs** (label `fix` or `feat`): May modify product source code. Must include changesets when required by the rules below.
-- If a task requires both infrastructure and product changes, create separate PRs.
+### 4. PR description completeness
+Fill in all sections of the PR template (What, Why, How, Testing). If your changes are user-facing (SDK exports or CLI commands), the Docs section must include a CHANGELOG entry reference. Empty template sections will be flagged during review.
 
-## Changeset Requirement
+### 5. User-facing change detection
+A change is **user-facing** if it touches:
+- `packages/squad-sdk/src/` (SDK exports consumers import)
+- `packages/squad-cli/src/cli/` (CLI commands users run)
 
-Any PR that modifies files under `packages/squad-cli/src/` or `packages/squad-sdk/src/` MUST include a changeset file.
+User-facing changes require: CHANGELOG entry, README update (if new feature), docs page (if new capability), package.json exports (if new module), and sample updates (if API changed).
 
-- Run `npx changeset add` and select the affected package(s)
-- Or manually create `.changeset/{descriptive-name}.md` with format:
-  ```
-  ---
-  '@bradygaster/squad-cli': patch
-  ---
-  Brief description of the change
-  ```
-- Use `patch` for bug fixes, `minor` for new features, `major` for breaking changes
-- The `changelog-gate` CI check will fail without this
-- Escape hatch: add the `skip-changelog` label (use sparingly)
-
-## Automated PR Nudge
-
-The **PR Nudge** workflow (`.github/workflows/squad-pr-nudge.yml`) runs on weekdays at 2pm UTC and posts actionable comments on open PRs that have been stale for 7+ days. It diagnoses specific blockers — failing CI checks, unresolved review threads, missing approvals, outdated branches, and draft status — so PR authors know exactly what to do next. Draft PRs get a 14-day grace period. The workflow won't nudge the same PR more than once per week.
+### 6. Escape hatches
+All CI gates have skip labels and global feature flags. **Self-waiving is not allowed** — another reviewer must agree before you add a skip label. See `.github/PR_REQUIREMENTS.md` for the full spec.
 
 ## Decisions
 
