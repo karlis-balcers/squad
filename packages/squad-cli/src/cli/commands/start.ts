@@ -42,6 +42,7 @@ export interface StartOptions {
 
 async function checkNodePty(): Promise<any> {
   try {
+    // @ts-ignore — node-pty is an optional native dependency
     return await import('node-pty');
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
@@ -61,7 +62,7 @@ export async function runStart(cwd: string, options: StartOptions): Promise<void
     nodePty = await checkNodePty();
   } catch (err) {
     const detail = err instanceof Error && typeof err.cause === 'string' ? err.cause : undefined;
-    console.error(`${YELLOW}\u2717${RESET} ${(err as Error).message}`);
+    console.error(`${YELLOW}✗${RESET} ${(err as Error).message}`);
     console.error(`  ${DIM}npm install -g node-pty${RESET}`);
     if (detail) {
       console.error(`\n${DIM}Error: ${detail}${RESET}`);
@@ -150,7 +151,6 @@ export async function runStart(cwd: string, options: StartOptions): Promise<void
   }
 
   // ─── Spawn copilot in PTY ─────────────────────────────────
-
   const copilotExePath = path.join(
     'C:', 'ProgramData', 'global-npm', 'node_modules', '@github', 'copilot',
     'node_modules', '@github', 'copilot-win32-x64', 'copilot.exe'

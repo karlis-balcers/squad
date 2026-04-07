@@ -33,7 +33,7 @@ describe('CLI: start command', () => {
 
 /**
  * Issue #711: Verify node-pty is checked BEFORE bridge/tunnel creation
- *
+ * 
  * Regression test: if node-pty import fails, the command must exit
  * immediately without creating RemoteBridge or tunnel side effects.
  */
@@ -122,7 +122,7 @@ describe('CLI: start command - node-pty requirement (issue #711)', () => {
     // Read the source file directly to verify implementation order
     const fs = await import('node:fs');
     const path = await import('node:path');
-
+    
     const startTsPath = path.resolve(process.cwd(), 'packages/squad-cli/src/cli/commands/start.ts');
     const source = fs.readFileSync(startTsPath, 'utf-8');
 
@@ -135,11 +135,11 @@ describe('CLI: start command - node-pty requirement (issue #711)', () => {
 
     const helperSource = source.slice(helperStart, functionStart);
     expect(helperSource).toMatch(/await import\(['"]node-pty['"]\)/);
-
+    
     // Find helper call position (relative to function start)
     const helperCallPos = source.indexOf('await checkNodePty()', functionStart);
     expect(helperCallPos).toBeGreaterThan(-1);
-
+    
     // Find RemoteBridge construction
     const bridgePattern = /new RemoteBridge\(/;
     const bridgeMatch = source.slice(functionStart).match(bridgePattern);
@@ -148,7 +148,7 @@ describe('CLI: start command - node-pty requirement (issue #711)', () => {
       // checkNodePty MUST run before RemoteBridge construction
       expect(helperCallPos).toBeLessThan(bridgePos);
     }
-
+    
     // Find bridge.start() call
     const bridgeStartPattern = /bridge\.start\(\)/;
     const bridgeStartMatch = source.slice(functionStart).match(bridgeStartPattern);
@@ -156,7 +156,7 @@ describe('CLI: start command - node-pty requirement (issue #711)', () => {
       const bridgeStartPos = functionStart + bridgeStartMatch.index;
       expect(helperCallPos).toBeLessThan(bridgeStartPos);
     }
-
+    
     // Find createTunnel call
     const createTunnelPattern = /createTunnel\(/;
     const createTunnelMatch = source.slice(functionStart).match(createTunnelPattern);

@@ -94,7 +94,7 @@ describe('CLI packaging smoke test', { timeout: 120_000 }, () => {
 
       execSync(`npm install "${sdkTarball}" "${cliTarball}"`, {
         cwd: tempDir,
-        stdio: 'inherit',
+        stdio: 'pipe',
         env: NO_COLOR_ENV,
       });
 
