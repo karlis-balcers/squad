@@ -520,7 +520,7 @@ async function main(): Promise<void> {
     // Skip values that follow known value-flags (e.g. "--interval 5" → "5" is not positional).
     const knownValueFlags = new Set([
       '--interval', '--copilot-flags', '--agent-cmd', '--max-concurrent', '--timeout', '--board-project', '--auth-user',
-      '--dispatch-mode', '--log-file', '--notify-level', '--overnight-start', '--overnight-end', '--sentinel-file', '--state-backend',
+      '--dispatch-mode', '--log-file',
     ]);
     const watchArgStart = args.indexOf(cmd) + 1;
     const watchArgs = args.slice(watchArgStart);
@@ -531,8 +531,10 @@ async function main(): Promise<void> {
       if (arg.startsWith('-')) continue;
       positionalArgs.push(arg);
     }
-    if (positionalArgs.length > 0 && config.verbose) {
-      console.log(`[verbose] ⚠️ Positional args ignored by watch: "${positionalArgs.join(' ')}". Use --execute to process issues.`);
+    if (positionalArgs.length > 0) {
+      const message = positionalArgs.join(' ');
+      console.warn(`\n⚠️  ${cmd === 'triage' ? 'Triage' : 'Watch'} mode does not route messages to agents. Ignoring: "${message}"`);
+      console.warn(`   To address an agent directly, use an interactive session instead.\n`);
     }
 
     await runWatch(getSquadStartDir(), config);
