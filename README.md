@@ -19,6 +19,14 @@ It's not a chatbot wearing hats. Each team member runs in its own context, reads
 
 ---
 
+## Prerequisites
+
+- **Node.js >=22.5.0** — required. Squad uses `node:sqlite` (added in Node 22.5.0) for session storage. Node 20 LTS is **not** supported. Download: https://nodejs.org/en/download
+- **GitHub Copilot** — a Copilot subscription and the `gh copilot` CLI extension (`gh extension install github/gh-copilot`)
+- **gh CLI** — GitHub CLI authenticated with `gh auth login`
+
+---
+
 ## Quick Start
 
 ### 1. Create your project
