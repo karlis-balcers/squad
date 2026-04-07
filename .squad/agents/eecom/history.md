@@ -4,6 +4,16 @@
 
 ## Learnings
 
+### Cast command: wrong base path for LocalAgentSource (#871) (2025-07-28)
+
+**Context:** `runCast()` in `packages/squad-cli/src/cli/commands/cast.ts` passed `paths.teamDir` (which resolves to `.squad/`) to `new LocalAgentSource()`. But `LocalAgentSource` internally joins its `basePath` with `.squad/agents` (via `AGENT_DIRS`), resulting in `.squad/.squad/agents` — a double-nested, non-existent path. Agents were never discovered in local mode.
+
+**Fix:** Changed `new LocalAgentSource(paths.teamDir)` to `new LocalAgentSource(cwd)` on line 27. The `cwd` parameter is the repo root, so the joined path becomes `<repo>/.squad/agents` — correct.
+
+**Test:** Added `test/cli/cast.test.ts` with two cases: (1) agents discovered from correct path, (2) decoy agent at wrong double-nested path is NOT discovered.
+
+**Pattern:** When passing paths to SDK classes that internally append `.squad/...` prefixes, always pass the repo root — not the `.squad/` directory itself. The `resolveSquadPaths()` return value `paths.teamDir` is already the `.squad/` dir, so passing it to anything that re-appends `.squad/` will double-nest. This same bug pattern can recur anywhere `paths.teamDir` vs `cwd` is used.
+
 ### Loop command: second-round review fixes (#767) (2025-07-26)
 
 **Context:** Three Copilot review comments on PR #767: (1) `teamRoot` was set to `workTreeRoot` but `.squad/` may live in the main checkout when running inside a git worktree — should derive from `detectSquadDir().path`, (2) `generateLoopFile()` hardcoded the full loop.md scaffold inline, duplicating `templates/loop.md`, (3) docs said `gh` was optional but code hard-requires `gh copilot` unless `--agent-cmd` is passed.
