@@ -1,0 +1,15 @@
+# APM ignore patterns
+# Exclude Squad internal state from APM packages
+
+.squad/agents/*/history.md
+.squad/log/**
+.squad/orchestration-log/**
+.squad/.first-run
+.squad/.init-prompt
+.squad-workstream
+
+# Standard exclusions
+node_modules/
+dist/
+.git/
+*.log
