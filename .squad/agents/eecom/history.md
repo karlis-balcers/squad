@@ -17,6 +17,15 @@
 **Key testing pattern:** The Teams adapter's `startBrowserAuthFlow()` creates a real HTTP server that hangs in CI. To bypass it, mock `node:fs` with `vi.hoisted()` to return a valid cached token JSON from `readFileSync` — the adapter's `loadTokens()` finds a valid token and skips all auth flows. For the token-refresh test, return an EXPIRED token so the adapter goes straight to the refresh endpoint (a mocked `fetch` call) without ever reaching browser auth. Use `vi.mock('node:child_process')` to prevent real `icacls`/`execFile` calls.
 
 **Pattern:** When testing code that imports from `node:fs` via `vi.mock`, the mock factory is hoisted above all imports. Any variables referenced inside the factory must be declared with `vi.hoisted()` — otherwise you get "Cannot access before initialization" errors.
+### Cast command: wrong base path for LocalAgentSource (#871) (2025-07-28)
+
+**Context:** `runCast()` in `packages/squad-cli/src/cli/commands/cast.ts` passed `paths.teamDir` (which resolves to `.squad/`) to `new LocalAgentSource()`. But `LocalAgentSource` internally joins its `basePath` with `.squad/agents` (via `AGENT_DIRS`), resulting in `.squad/.squad/agents` — a double-nested, non-existent path. Agents were never discovered in local mode.
+
+**Fix:** Changed `new LocalAgentSource(paths.teamDir)` to `new LocalAgentSource(cwd)` on line 27. The `cwd` parameter is the repo root, so the joined path becomes `<repo>/.squad/agents` — correct.
+
+**Test:** Added `test/cli/cast.test.ts` with two cases: (1) agents discovered from correct path, (2) decoy agent at wrong double-nested path is NOT discovered.
+
+**Pattern:** When passing paths to SDK classes that internally append `.squad/...` prefixes, always pass the repo root — not the `.squad/` directory itself. The `resolveSquadPaths()` return value `paths.teamDir` is already the `.squad/` dir, so passing it to anything that re-appends `.squad/` will double-nest. This same bug pattern can recur anywhere `paths.teamDir` vs `cwd` is used.
 
 ### Loop command: second-round review fixes (#767) (2025-07-26)
 
