@@ -4,38 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-
-### Added — Full Work Monitor for squad watch (#708)
-- `--execute` flag spawns Copilot sessions to work on actionable issues autonomously
-- Multi-platform support — auto-detects GitHub vs Azure DevOps from git remote URL
-- Azure DevOps support: uses SDK PlatformAdapter for work items, tags, and PRs
-- `--monitor-teams` / `--monitor-email` scan Teams/email for actionable items via WorkIQ
-- `--board` enables project board lifecycle (In Progress → Done/Blocked + reconciliation)
-- `--two-pass` lightweight scan then hydrate only actionable issues (saves API quota)
-- `--wave-dispatch` parallel sub-task execution within issues (dependency-aware)
-- `--retro` enforces retrospective checks (Fridays or when missed >7 days)
-- `--decision-hygiene` auto-merges decision inbox when >5 files
-- `--max-concurrent N` controls parallel issue execution (default: 1)
-- `--timeout N` sets per-issue execution timeout in minutes (default: 30)
-- `--copilot-flags "..."` passes extra flags to Copilot CLI sessions
-- SubSquad discovery: automatically detects `.squad/subsquads/` for routing
-- All features disabled by default — existing `squad watch` behavior unchanged
-
-### Added — StorageProvider Abstraction Layer
-- **StorageProvider interface** (#640) — pluggable I/O contract decoupling the runtime from `node:fs`
-- **FSStorageProvider** (#640) — Node.js `fs` wrapper, default provider for CLI and local workflows
-- **InMemoryStorageProvider** (#640) — Map-backed, test-friendly provider for deterministic unit tests
-- **SQLiteStorageProvider** (#640) — portable single-file provider using WASM-based sql.js
-- **StorageError** (#640) — typed error handling with `operation` and `code` fields for structured diagnostics
-- **24-method async + sync API** (#640) — full file-system surface (read, write, list, mkdir, stat, etc.); sync variants deprecated, Wave 2 removal
-- **Contract test suite** (#640) — provider conformance tests ensuring all implementations satisfy the StorageProvider interface
-- **Sample projects** (#640) — `storage-provider-azure` and `storage-provider-sqlite` in `samples/`
-
-### Fixed — squad watch ignores extra arguments silently (#703)
-- `squad watch` (and `squad triage`) now warns when extra arguments are passed instead of silently ignoring them — users see: `⚠️  Watch mode does not route messages to agents. Ignoring: "..."`
-- Documentation in `ralph.md` and `cli.md` clarifies that `squad watch` is a polling loop, not a message router — create a `squad:{agent}` issue label to route work to a specific agent
-
-
+### Added
+- `squad skill publish/install/list` commands for APM (Agent Package Manager) integration (#824)
+- `squad init` now generates `apm.yml` at project root
 
 ## [0.9.0] - 2026-03-23
 
