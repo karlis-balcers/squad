@@ -196,3 +196,13 @@ Also updated: examples section (showing `name` + `description` pairs), anti-patt
 
 **Pattern:** When a PR branch has accumulated merge commits from dev, use `git rebase --onto dev <parent-of-first-PR-commit>` to cherry-pick only the relevant commits. This avoids conflict noise from old merge commits that are already in dev. Also: after template renames, the sync script may overwrite version stamps in the canonical file — revert those before pushing.
 
+
+### 2025-07: Coordinator routing enforcement — refusal rule hardening (#853)
+**Added 4th refusal rule** to all 5 copies of squad.agent.md:
+> You may NOT do work yourself — ALWAYS delegate to a team member, even for small tasks. The only exception is Direct Mode (answering factual questions already in context).
+
+**Files updated:** .github/agents/squad.agent.md (canonical), 	emplates/squad.agent.md.template, packages/squad-cli/templates/squad.agent.md.template, packages/squad-sdk/templates/squad.agent.md.template, .squad-templates/squad.agent.md.
+
+**Init Mode check** (3-state with zero roster entries) was already present in all copies — no change needed.
+
+**Pattern:** Existing refusal rules were too implicit — models interpreted "don't generate domain artifacts" as allowing small inline tasks. Explicit "do NOT do work yourself" with a single named exception (Direct Mode) closes the loophole. When writing constraints for LLMs, name the escape hatch explicitly or models will invent one.
