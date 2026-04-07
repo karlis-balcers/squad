@@ -1,0 +1,23 @@
+# APM (Agent Package Manager) manifest for squad
+# https://github.com/microsoft/apm
+
+name: squad
+version: 0.9.1-build.5
+description: Squad team for squad
+author: Karlis Balcers
+license: MIT
+
+# Install skills and agent primitives from APM packages
+# Example: 'microsoft/apm-sample-package#v1.0.0'
+dependencies:
+  apm: []
+  mcp: []
+
+# Compilation settings for agent context
+compilation:
+  target: vscode  # Squad targets GitHub Copilot
+  strategy: distributed
+  exclude:
+    - ".squad/**"
+    - "node_modules/**"
+    - "dist/**"

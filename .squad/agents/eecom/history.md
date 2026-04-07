@@ -334,3 +334,15 @@ Executed 3 tasks across 2 waves: economy mode (#500, PR #504), node:sqlite fix (
 **Pattern:** `resolveGlobalSquadPath()` returns the container; `ensurePersonalSquadDir()` creates the subdirectory the rest of the system looks for.
 📌 **Team update (2026-03-25T18:11Z):** Fixed #590 personal squad path regression — getPersonalSquadRoot() now uses canonical personal-squad/ subdirectory like esolvePersonalSquadDir() and nsurePersonalSquadDir(). Committed on squad/590-fix-personal-squad-root. FIDO found same bug in shell/index.ts → work passed to CONTROL for full sweep revision. Awaiting FIDO re-review.
 
+
+### Stale nested sdk dep + init.ts missing fs + copilot-args wiring (karlis branch) (2025-08-01)
+
+**Context:** Three build/test blockers after multi-PR merge onto the `karlis` branch. FIDO root-cause analysis identified all three.
+
+**Fix 1 — Stale nested `@bradygaster/squad-sdk` (P0, ~70 tests):** `packages/squad-cli/package.json` had `"@bradygaster/squad-sdk": ">=0.9.0"`. npm satisfied this with the last published `0.9.1`, installing a stale copy under `packages/squad-cli/node_modules/@bradygaster/squad-sdk` that shadowed the workspace copy missing `FSStorageProvider`. Fix: changed to `"workspace:*"`, deleted the nested copy, re-ran `npm install`. Root workspace symlink now correctly points to `../../packages/squad-sdk`.
+
+**Fix 2 — Missing `import fs` in `init.ts` (P1, 16 tests):** The APM manifest generation block at lines 33, 59, 337 used `fs.existsSync()` / `fs.writeFileSync()` but `init.ts` never imported `fs`. Added `import fs from 'node:fs';` to the imports.
+
+**Fix 3 — `copilot-args.ts` not wired in `cli-entry.ts` (P2, 1 test):** The wiring regression test asserts every `cli/commands/*.ts` file has an import in `cli-entry.ts`. `copilot-args.ts` was only used inside `loop.ts` — never imported at the entry level. Added `import { buildCopilotArgs } from './cli/commands/copilot-args.js';` to `cli-entry.ts`.
+
+**Pattern:** When a package dependency is expressed as a semver range (e.g. `>=0.9.0`) inside a monorepo, npm may satisfy it with the last published version rather than the local workspace copy. Always use `workspace:*` for intra-monorepo deps to guarantee the local copy is used. Stale nested installs inside `packages/*/node_modules/` shadow the workspace and are invisible until tests catch missing exports.
