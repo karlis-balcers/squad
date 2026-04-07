@@ -18,6 +18,7 @@ const execFileAsync = promisify(execFile);
 import { detectSquadDir } from '../../core/detect-squad-dir.js';
 import { fatal } from '../../core/errors.js';
 import { GREEN, RED, DIM, BOLD, RESET, YELLOW } from '../../core/output.js';
+import { buildCopilotArgs } from '../copilot-args.js';
 import {
   parseRoutingRules,
   parseModuleOwnership,

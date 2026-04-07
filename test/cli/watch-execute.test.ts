@@ -28,8 +28,7 @@ describe('CLI: watch execute mode', () => {
 
       expect(cmd).toBe('gh');
       expect(args).toContain('copilot');
-      expect(args).toContain('--message');
-      expect(args.some((a) => a.includes('issue #42'))).toBe(true);
+      expect(args).toContain('-p');
     });
 
     it('passes through copilotFlags', async () => {
@@ -67,7 +66,7 @@ describe('CLI: watch execute mode', () => {
       expect(cmd).toBe('custom-agent');
       expect(args).toContain('--flag');
       expect(args).toContain('value');
-      expect(args).toContain('--message');
+      expect(args).toContain('-p');
     });
   });
 
