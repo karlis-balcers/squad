@@ -12,6 +12,9 @@ Generated from 37 open PRs (36 merged, 1 skipped, 1 not merged due to conflicts)
 | PR | Title | Issues Fixed/Addressed | Status |
 |----|-------|------------------------|--------|
 | [#894](https://github.com/bradygaster/squad/pull/894) | fix(loop): replace obsolete --message flag with -p in gh copilot invocations | [#874](https://github.com/bradygaster/squad/issues/874) | ✅ Merged |
+| karlis branch | fix(skills): create missing mcp-tool-discovery skill | [#897](https://github.com/bradygaster/squad/issues/897) | ✅ Merged |
+| karlis branch | docs(readme): document Node >=22.5.0 requirement | [#896](https://github.com/bradygaster/squad/issues/896) | ✅ Merged |
+| karlis branch | fix(watch): add gh copilot preflight check for monitor-teams and monitor-email | [#880](https://github.com/bradygaster/squad/issues/880) | ✅ Merged |
 | [#893](https://github.com/bradygaster/squad/pull/893) | fix(watch): detect rate-limit errors instead of reporting Board is clear | [#806](https://github.com/bradygaster/squad/issues/806) | ✅ Merged |
 | [#892](https://github.com/bradygaster/squad/pull/892) | fix(cast): pass repo root to LocalAgentSource instead of .squad/ dir | [#871](https://github.com/bradygaster/squad/issues/871) | ✅ Merged |
 | [#891](https://github.com/bradygaster/squad/pull/891) | fix: remove heartbeat cron, add issues:opened trigger | [#815](https://github.com/bradygaster/squad/issues/815) | ✅ Merged |
@@ -94,6 +97,9 @@ Generated from 37 open PRs (36 merged, 1 skipped, 1 not merged due to conflicts)
 | [#869](https://github.com/bradygaster/squad/issues/869) | Skill paths should use .copilot/skills/ | PR #889 |
 | [#871](https://github.com/bradygaster/squad/issues/871) | cast command wrong path to LocalAgentSource | PR #892 |
 | [#874](https://github.com/bradygaster/squad/issues/874) | --message flag obsolete in gh copilot | PR #894 |
+| [#880](https://github.com/bradygaster/squad/issues/880) | gh copilot preflight check missing from monitor-teams and monitor-email | karlis branch |
 | [#886](https://github.com/bradygaster/squad/issues/886) | CI template overhaul PRD | PR #887 |
+| [#896](https://github.com/bradygaster/squad/issues/896) | README missing Node >=22.5.0 requirement | karlis branch |
+| [#897](https://github.com/bradygaster/squad/issues/897) | Missing mcp-tool-discovery skill file | karlis branch |
 
 † Referenced but not the primary "Closes" target.
