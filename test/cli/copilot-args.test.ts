@@ -84,4 +84,34 @@ describe('buildCopilotArgs', () => {
     const { args } = buildCopilotArgs(prompt);
     expect(args[2]).toBe(prompt);
   });
+
+  it('appends --effort when effort is set', () => {
+    const { cmd, args } = buildCopilotArgs('Do work', { effort: 'xhigh' });
+    expect(cmd).toBe('gh');
+    expect(args).toEqual(['copilot', '-p', 'Do work', '--effort', 'xhigh']);
+  });
+
+  it('does not append --effort when effort is undefined', () => {
+    const { args } = buildCopilotArgs('Do work');
+    expect(args).not.toContain('--effort');
+  });
+
+  it('does not append --effort when effort is whitespace-only', () => {
+    const { args } = buildCopilotArgs('Do work', { effort: '   ' });
+    expect(args).not.toContain('--effort');
+  });
+
+  it('appends --effort before copilotFlags', () => {
+    const { args } = buildCopilotArgs('Do work', { effort: 'medium', copilotFlags: '--model gpt-4' });
+    const effortIdx = args.indexOf('--effort');
+    const modelIdx = args.indexOf('--model');
+    expect(effortIdx).toBeGreaterThan(-1);
+    expect(modelIdx).toBeGreaterThan(effortIdx);
+  });
+
+  it('ignores effort when agentCmd is provided', () => {
+    const { cmd, args } = buildCopilotArgs('Do work', { agentCmd: 'my-agent', effort: 'high' });
+    expect(cmd).toBe('my-agent');
+    expect(args).not.toContain('--effort');
+  });
 });

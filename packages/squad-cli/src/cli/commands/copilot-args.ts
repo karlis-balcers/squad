@@ -11,6 +11,8 @@ export interface CopilotSpawnOptions {
   agentCmd?: string;
   /** Extra flags appended after the prompt (e.g., `--model gpt-4`). */
   copilotFlags?: string;
+  /** Effort level passed as `--effort <level>` to `gh copilot`. */
+  effort?: string;
 }
 
 /**
@@ -31,6 +33,11 @@ export function buildCopilotArgs(
   }
 
   const args = ['copilot', '-p', prompt];
+
+  const effort = options?.effort?.trim();
+  if (effort) {
+    args.push('--effort', effort);
+  }
 
   const flags = options?.copilotFlags?.trim();
   if (flags) {
