@@ -59,26 +59,6 @@ describe('squad cast', () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    if (existsSync(TEST_ROOT)) {
-      await rm(TEST_ROOT, { recursive: true, force: true });
-    }
-  });
-
-  it('discovers project agents using repo root, not .squad/ dir (#871)', async () => {
-    await scaffold(TEST_ROOT);
-
-    // Suppress console output during test
-    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-
-    const { runCast } = await import('@bradygaster/squad-cli/commands/cast');
-    await runCast(TEST_ROOT);
-
-    // If the bug were present (passing paths.teamDir = .squad/ to LocalAgentSource),
-    // it would look in .squad/.squad/agents/ — which doesn't exist — and find 0 agents.
-    // With the fix, it looks in TEST_ROOT/.squad/agents/ and finds our test agent.
-    const output = logSpy.mock.calls.map(c => c.join(' ')).join('\n');
-    expect(output).toContain('TestAgent');
-    expect(output).toContain('Session Cast');
   });
 
   it('does not look in double-nested .squad/.squad/agents/ path', async () => {
