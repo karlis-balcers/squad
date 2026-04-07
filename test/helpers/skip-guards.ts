@@ -1,20 +1,19 @@
 /**
- * Shared test helpers for skip guards and environment detection.
+ * Shared test helpers for Docker-related skip guards and environment detection.
  *
- * Provides reusable functions for detecting Docker availability,
- * shell module availability, and other environment conditions
- * that determine whether certain test suites should run.
+ * Provides reusable functions for detecting Docker availability
+ * and determining whether Docker-dependent test suites should run.
  */
 
 import { execSync } from 'node:child_process';
 
 /**
- * Check if Docker is available on this machine.
- * Returns true if `docker --version` succeeds within 5 seconds.
+ * Check if Docker is usable on this machine.
+ * Returns true if `docker info` succeeds within 5 seconds.
  */
 export function isDockerAvailable(): boolean {
   try {
-    execSync('docker --version', { stdio: 'ignore', timeout: 5000 });
+    execSync('docker info', { stdio: 'ignore', timeout: 5000 });
     return true;
   } catch {
     return false;

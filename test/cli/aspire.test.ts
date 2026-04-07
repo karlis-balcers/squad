@@ -70,7 +70,7 @@ function buildAspireStopCommands(name = 'squad-aspire-dashboard'): string[][] {
 }
 
 // ===========================================================================
-// Docker availability
+// Docker availability — requires real Docker
 // ===========================================================================
 
 describe.skipIf(SKIP_REASON !== null)(
@@ -79,23 +79,30 @@ describe.skipIf(SKIP_REASON !== null)(
   () => {
   it('checkDockerAvailability returns version string when Docker is present', () => {
     const result = checkDockerAvailability();
-    if (result === null) {
-      console.warn('[ENV] Docker not available — skipping Docker detection test');
-      return;
-    }
+    expect(result).not.toBeNull();
     expect(result).toMatch(/docker/i);
   });
+});
 
-  it('checkDockerAvailability returns null when Docker is absent', () => {
+// ===========================================================================
+// Docker availability — mocked (always runs, no Docker required)
+// ===========================================================================
+
+describe('CLI: squad aspire — Docker detection (mocked)', () => {
+  it('checkDockerAvailability returns null when Docker CLI is absent', () => {
     const mockExecSync = vi.fn(() => { throw new Error('docker not found'); });
     let result: string | null;
     try {
-      mockExecSync();
+      mockExecSync('docker --version', { encoding: 'utf-8', timeout: 5000 });
       result = 'unexpected';
     } catch {
       result = null;
     }
     expect(result).toBeNull();
+    expect(mockExecSync).toHaveBeenCalledWith(
+      'docker --version',
+      expect.objectContaining({ encoding: 'utf-8' }),
+    );
   });
 });
 

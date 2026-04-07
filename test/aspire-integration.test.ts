@@ -59,14 +59,17 @@ function removeContainer(): void {
 }
 
 // Best-effort cleanup on unexpected exit (Ctrl+C, uncaught exception, etc.)
-// This prevents orphaned containers when the test runner is interrupted.
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.once(signal, () => {
-    removeContainer();
-    process.exit(128 + (signal === 'SIGINT' ? 2 : 15));
-  });
+// Only register handlers when Docker tests will actually run — avoids
+// Docker side effects (and stale removeContainer calls) in skip mode.
+if (SKIP_REASON === null) {
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    process.once(signal, () => {
+      removeContainer();
+      process.exit(128 + (signal === 'SIGINT' ? 2 : 15));
+    });
+  }
+  process.once('exit', () => removeContainer());
 }
-process.once('exit', () => removeContainer());
 
 // ============================================================================
 // OTel setup — NodeSDK with gRPC exporters targeting the Aspire dashboard
