@@ -64,6 +64,8 @@ import { CleanupCapability } from '../../packages/squad-cli/src/cli/commands/wat
 import { DecisionHygieneCapability } from '../../packages/squad-cli/src/cli/commands/watch/capabilities/decision-hygiene.js';
 import { BoardCapability } from '../../packages/squad-cli/src/cli/commands/watch/capabilities/board.js';
 import { SelfPullCapability } from '../../packages/squad-cli/src/cli/commands/watch/capabilities/self-pull.js';
+import { MonitorTeamsCapability } from '../../packages/squad-cli/src/cli/commands/watch/capabilities/monitor-teams.js';
+import { MonitorEmailCapability } from '../../packages/squad-cli/src/cli/commands/watch/capabilities/monitor-email.js';
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
@@ -704,6 +706,90 @@ describe('Watch Capabilities', () => {
         const result = await cap.preflight(makeContext());
         expect(result.ok).toBe(false);
         expect(result.reason).toContain('gh project');
+      });
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────
+  // MonitorTeamsCapability — preflight checks gh copilot extension
+  // ────────────────────────────────────────────────────────────────
+
+  describe('MonitorTeamsCapability', () => {
+    describe('preflight', () => {
+      it('succeeds when gh copilot extension is listed', async () => {
+        mockExecFile.mockImplementation((...args: unknown[]) => {
+          const cb = findCallback(args);
+          if (cb) cb(null, 'github/gh-copilot copilot\n', '');
+          return {};
+        });
+        const cap = new MonitorTeamsCapability();
+        const result = await cap.preflight(makeContext());
+        expect(result.ok).toBe(true);
+      });
+
+      it('fails when gh copilot extension is not installed', async () => {
+        mockExecFile.mockImplementation((...args: unknown[]) => {
+          const cb = findCallback(args);
+          if (cb) cb(null, 'some-other-extension\n', '');
+          return {};
+        });
+        const cap = new MonitorTeamsCapability();
+        const result = await cap.preflight(makeContext());
+        expect(result.ok).toBe(false);
+        expect(result.reason).toContain('gh extension install github/gh-copilot');
+      });
+
+      it('fails when gh CLI itself is not available', async () => {
+        mockExecFile.mockImplementation((...args: unknown[]) => {
+          const cb = findCallback(args);
+          if (cb) cb(new Error('not found'), '', '');
+          return {};
+        });
+        const cap = new MonitorTeamsCapability();
+        const result = await cap.preflight(makeContext());
+        expect(result.ok).toBe(false);
+      });
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────
+  // MonitorEmailCapability — preflight checks gh copilot extension
+  // ────────────────────────────────────────────────────────────────
+
+  describe('MonitorEmailCapability', () => {
+    describe('preflight', () => {
+      it('succeeds when gh copilot extension is listed', async () => {
+        mockExecFile.mockImplementation((...args: unknown[]) => {
+          const cb = findCallback(args);
+          if (cb) cb(null, 'github/gh-copilot copilot\n', '');
+          return {};
+        });
+        const cap = new MonitorEmailCapability();
+        const result = await cap.preflight(makeContext());
+        expect(result.ok).toBe(true);
+      });
+
+      it('fails when gh copilot extension is not installed', async () => {
+        mockExecFile.mockImplementation((...args: unknown[]) => {
+          const cb = findCallback(args);
+          if (cb) cb(null, 'some-other-extension\n', '');
+          return {};
+        });
+        const cap = new MonitorEmailCapability();
+        const result = await cap.preflight(makeContext());
+        expect(result.ok).toBe(false);
+        expect(result.reason).toContain('gh extension install github/gh-copilot');
+      });
+
+      it('fails when gh CLI itself is not available', async () => {
+        mockExecFile.mockImplementation((...args: unknown[]) => {
+          const cb = findCallback(args);
+          if (cb) cb(new Error('not found'), '', '');
+          return {};
+        });
+        const cap = new MonitorEmailCapability();
+        const result = await cap.preflight(makeContext());
+        expect(result.ok).toBe(false);
       });
     });
   });
