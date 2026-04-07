@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { FSStorageProvider } from '@bradygaster/squad-sdk';
+import { resolveEffort } from '@bradygaster/squad-sdk/config';
 
 const storage = new FSStorageProvider();
 const execFileAsync = promisify(execFile);
@@ -784,6 +785,7 @@ export async function runWatch(dest: string, options: WatchOptions | WatchConfig
     config: {},
     agentCmd: config.agentCmd,
     copilotFlags: config.copilotFlags,
+    effort: resolveEffort({ agentName: 'ralph', squadDir: squadDirInfo.path }),
     verbose: config.verbose,
   };
 

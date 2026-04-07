@@ -23,6 +23,7 @@ import type { WatchCapability, WatchContext, WatchPhase, CapabilityResult } from
 import type { WatchConfig } from './watch/config.js';
 import { createPlatformAdapter } from '@bradygaster/squad-sdk/platform';
 import { parseRoster } from '@bradygaster/squad-sdk/ralph/triage';
+import { resolveEffort } from '@bradygaster/squad-sdk/config';
 
 // ── Types ────────────────────────────────────────────────────────
 
@@ -133,7 +134,7 @@ export function generateLoopFile(): string {
 
 function buildLoopAgentCommand(
   prompt: string,
-  options: { agentCmd?: string; copilotFlags?: string },
+  options: { agentCmd?: string; copilotFlags?: string; effort?: string },
 ): { cmd: string; args: string[] } {
   return buildCopilotArgs(prompt, options);
 }
@@ -339,6 +340,8 @@ export async function runLoop(dest: string, options: LoopConfig): Promise<void> 
   const teamContent = readFileSync(teamMd, 'utf-8');
   const roster = parseRoster(teamContent);
 
+  const resolvedEffort = resolveEffort({ squadDir: squadDirInfo.path });
+
   const baseContext: WatchContext = {
     teamRoot,
     adapter,
@@ -347,6 +350,7 @@ export async function runLoop(dest: string, options: LoopConfig): Promise<void> 
     config: {},
     agentCmd: options.agentCmd,
     copilotFlags: options.copilotFlags,
+    effort: resolvedEffort,
   };
 
   // Preflight capabilities (pre-scan + housekeeping only)
@@ -378,6 +382,7 @@ export async function runLoop(dest: string, options: LoopConfig): Promise<void> 
     const { cmd, args } = buildLoopAgentCommand(prompt, {
       agentCmd: options.agentCmd,
       copilotFlags: options.copilotFlags,
+      effort: resolvedEffort,
     });
     console.log(`${GREEN}▶${RESET} [${ts}] Round ${round} — running loop prompt`);
 

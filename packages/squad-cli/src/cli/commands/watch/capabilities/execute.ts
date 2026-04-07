@@ -54,6 +54,7 @@ function buildAgentCommand(
   return buildCopilotArgs(prompt, {
     agentCmd: context.agentCmd,
     copilotFlags: context.copilotFlags,
+    effort: context.effort,
   });
 }
 

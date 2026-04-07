@@ -542,12 +542,19 @@ export function applyEconomyMode(model: string): string {
 }
 
 /**
+ * Valid effort levels for `--effort` flag passed to `gh copilot`.
+ */
+export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh';
+
+/**
  * Shape of model preference fields within `.squad/config.json`.
  */
 export interface ModelPreferenceConfig {
   defaultModel?: string;
   agentModelOverrides?: Record<string, string>;
   economyMode?: boolean;
+  defaultEffort?: EffortLevel;
+  agentEffortOverrides?: Record<string, EffortLevel>;
 }
 
 /**
@@ -802,4 +809,103 @@ export function resolveModel(options: {
   // Layer 4: Default (economy mode applies)
   const defaultModel = 'claude-haiku-4.5';
   return isEconomy ? applyEconomyMode(defaultModel) : defaultModel;
+}
+
+const VALID_EFFORT_LEVELS: ReadonlySet<string> = new Set(['low', 'medium', 'high', 'xhigh']);
+
+/** Type guard for EffortLevel. */
+function isEffortLevel(value: unknown): value is EffortLevel {
+  return typeof value === 'string' && VALID_EFFORT_LEVELS.has(value);
+}
+
+/**
+ * Reads the persistent effort preference from `.squad/config.json`.
+ *
+ * @param squadDir - Path to the `.squad/` directory
+ * @returns The defaultEffort value if set and valid, or null
+ */
+export function readEffortPreference(squadDir: string, storage: StorageProvider = new FSStorageProvider()): EffortLevel | null {
+  const configPath = join(squadDir, 'config.json');
+  if (!storage.existsSync(configPath)) {
+    return null;
+  }
+  try {
+    const raw = storage.readSync(configPath);
+    if (raw === undefined) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed !== null && typeof parsed === 'object' && isEffortLevel(parsed.defaultEffort)) {
+      return parsed.defaultEffort;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads per-agent effort overrides from `.squad/config.json`.
+ *
+ * @param squadDir - Path to the `.squad/` directory
+ * @returns Record of agent name → effort level, or empty object
+ */
+export function readAgentEffortOverrides(squadDir: string, storage: StorageProvider = new FSStorageProvider()): Record<string, EffortLevel> {
+  const configPath = join(squadDir, 'config.json');
+  if (!storage.existsSync(configPath)) {
+    return {};
+  }
+  try {
+    const raw = storage.readSync(configPath);
+    if (raw === undefined) return {};
+    const parsed = JSON.parse(raw);
+    if (
+      parsed !== null &&
+      typeof parsed === 'object' &&
+      typeof parsed.agentEffortOverrides === 'object' &&
+      parsed.agentEffortOverrides !== null
+    ) {
+      const result: Record<string, EffortLevel> = {};
+      for (const [key, value] of Object.entries(parsed.agentEffortOverrides)) {
+        if (isEffortLevel(value)) {
+          result[key] = value;
+        }
+      }
+      return result;
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Resolves the effective effort level for an agent spawn.
+ *
+ * Precedence: agentEffortOverrides[agentName] → defaultEffort → undefined
+ *
+ * @param options - Resolution inputs
+ * @returns Resolved effort level, or undefined if not configured
+ */
+export function resolveEffort(options: {
+  agentName?: string;
+  squadDir?: string;
+  storage?: StorageProvider;
+}): EffortLevel | undefined {
+  const { agentName, squadDir } = options;
+  const storage = options.storage ?? new FSStorageProvider();
+
+  if (squadDir && agentName) {
+    const agentOverrides = readAgentEffortOverrides(squadDir, storage);
+    if (agentOverrides[agentName]) {
+      return agentOverrides[agentName];
+    }
+  }
+
+  if (squadDir) {
+    const defaultEffort = readEffortPreference(squadDir, storage);
+    if (defaultEffort) {
+      return defaultEffort;
+    }
+  }
+
+  return undefined;
 }
