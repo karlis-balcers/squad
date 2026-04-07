@@ -15,6 +15,12 @@ Generated from 37 open PRs (36 merged, 1 skipped, 1 not merged due to conflicts)
 | karlis branch | fix(skills): create missing mcp-tool-discovery skill | [#897](https://github.com/bradygaster/squad/issues/897) | ✅ Merged |
 | karlis branch | docs(readme): document Node >=22.5.0 requirement | [#896](https://github.com/bradygaster/squad/issues/896) | ✅ Merged |
 | karlis branch | fix(watch): add gh copilot preflight check for monitor-teams and monitor-email | [#880](https://github.com/bradygaster/squad/issues/880) | ✅ Merged |
+| karlis branch | feat(watch): --notify-level + machine/repo attribution | [#804](https://github.com/bradygaster/squad/issues/804) | ✅ Merged |
+| karlis branch | feat(watch): health command | [#808](https://github.com/bradygaster/squad/issues/808) | ✅ Merged |
+| karlis branch | fix(watch): --help handling added to watch/triage | [#757](https://github.com/bradygaster/squad/issues/757) | ✅ Merged |
+| karlis branch | feat(watch): all flags wired through to runWatch() | [#739](https://github.com/bradygaster/squad/issues/739) | ✅ Merged |
+| karlis branch | fix(cli): FSStorageProvider not exported — fixed by workspace:* SDK dep | [#738](https://github.com/bradygaster/squad/issues/738) | ✅ Merged |
+| karlis branch | feat(config): add defaultEffort and agentEffortOverrides to config.json | [#773](https://github.com/bradygaster/squad/issues/773) | ✅ Merged |
 | [#893](https://github.com/bradygaster/squad/pull/893) | fix(watch): detect rate-limit errors instead of reporting Board is clear | [#806](https://github.com/bradygaster/squad/issues/806) | ✅ Merged |
 | [#892](https://github.com/bradygaster/squad/pull/892) | fix(cast): pass repo root to LocalAgentSource instead of .squad/ dir | [#871](https://github.com/bradygaster/squad/issues/871) | ✅ Merged |
 | [#891](https://github.com/bradygaster/squad/pull/891) | fix: remove heartbeat cron, add issues:opened trigger | [#815](https://github.com/bradygaster/squad/issues/815) | ✅ Merged |
@@ -101,5 +107,11 @@ Generated from 37 open PRs (36 merged, 1 skipped, 1 not merged due to conflicts)
 | [#886](https://github.com/bradygaster/squad/issues/886) | CI template overhaul PRD | PR #887 |
 | [#896](https://github.com/bradygaster/squad/issues/896) | README missing Node >=22.5.0 requirement | karlis branch |
 | [#897](https://github.com/bradygaster/squad/issues/897) | Missing mcp-tool-discovery skill file | karlis branch |
+| [#804](https://github.com/bradygaster/squad/issues/804) | Watch round notifications spam Teams | karlis branch |
+| [#808](https://github.com/bradygaster/squad/issues/808) | squad watch health command | karlis branch |
+| [#757](https://github.com/bradygaster/squad/issues/757) | squad watch --help shows no help text | karlis branch |
+| [#739](https://github.com/bradygaster/squad/issues/739) | squad watch silently ignores flags | karlis branch |
+| [#738](https://github.com/bradygaster/squad/issues/738) | squad-cli crashes: FSStorageProvider not exported | karlis branch |
+| [#773](https://github.com/bradygaster/squad/issues/773) | config.json defaultEffort + agentEffortOverrides | karlis branch |
 
 † Referenced but not the primary "Closes" target.
