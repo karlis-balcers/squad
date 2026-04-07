@@ -34,6 +34,19 @@ export class MonitorEmailCapability implements WatchCapability {
   readonly phase = 'housekeeping' as const;
 
   async preflight(_context: WatchContext): Promise<PreflightResult> {
+    const ghCopilotAvailable = await new Promise<boolean>((resolve) => {
+      execFile('gh', ['extension', 'list'], { timeout: 5000 }, (err, stdout) => {
+        resolve(!err && stdout.includes('copilot'));
+      });
+    });
+
+    if (!ghCopilotAvailable) {
+      return {
+        ok: false,
+        reason: 'Teams/email monitoring requires the GitHub Copilot CLI extension. Install with: gh extension install github/gh-copilot',
+      };
+    }
+
     return { ok: true };
   }
 
