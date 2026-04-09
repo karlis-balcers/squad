@@ -114,4 +114,7 @@ Generated from 37 open PRs (36 merged, 1 skipped, 1 not merged due to conflicts)
 | [#738](https://github.com/bradygaster/squad/issues/738) | squad-cli crashes: FSStorageProvider not exported | karlis branch |
 | [#773](https://github.com/bradygaster/squad/issues/773) | config.json defaultEffort + agentEffortOverrides | karlis branch |
 
+| [#939](https://github.com/bradygaster/squad/issues/939) | squad init runs git init in monorepo subdirectory | PR #946 |
+| [#941](https://github.com/bradygaster/squad/issues/941) | ADO adapter az CLI fails on Windows (.cmd wrapper) | PR #946 |
+
 † Referenced but not the primary "Closes" target.
