@@ -1,19 +1,20 @@
-# Squad
+# Squad (Community Fork)
 
-[English](README.md) | [中文](README.zh.md)
+> **This is a fork.** For the original project, visit: **https://github.com/bradygaster/squad**
 
-**AI agent teams for any project.** One command. A team that grows with your code.
+This fork tracks the latest version from the original repository and uses AI to address reported GitHub issues that the original author hasn't had time to work on. It also merges open PRs from the original repo that are awaiting review.
 
-[![Status](https://img.shields.io/badge/status-alpha-blueviolet)](#status)
-[![Platform](https://img.shields.io/badge/platform-GitHub%20Copilot-blue)](#what-is-squad)
+The goal is to show what Squad might look like in the near future — a community-maintained snapshot of where the project is heading.
 
-> ⚠️ **Alpha Software** — Squad is experimental. APIs and CLI commands may change between releases. We'll document breaking changes in [CHANGELOG.md](CHANGELOG.md).
+## What's different here?
 
----
+- All AI-implemented fixes and merged PRs are tracked in [GITHUB_ISSUES_FIXED.md](GITHUB_ISSUES_FIXED.md)
+- Changes are applied automatically using AI based on the original repo's open issues and pull requests
+- This fork does not intend to diverge from the original — it aims to stay aligned and contribute back
 
-## What is Squad?
+## Want the real thing?
 
-Squad gives you an AI development team through GitHub Copilot. Describe what you're building. Get a team of specialists — frontend, backend, tester, lead — that live in your repo as files. They persist across sessions, learn your codebase, share decisions, and get better the more you use them.
+Go to the original repo: **https://github.com/bradygaster/squad**
 
 It's not a chatbot wearing hats. Each team member runs in its own context, reads only its own knowledge, and writes back what it learned.
 
