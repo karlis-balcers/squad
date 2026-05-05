@@ -30,4 +30,3 @@ docs/tests/screenshots/
 # Squad: ignore runtime state (logs, inbox, sessions)
 .squad/.scratch/
 /packages/squad-sdk/bradygaster-squad-sdk-*
-packages/
